@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "lint:site": "eslint src/app src/ui src/screens src/context src/data src/services src/pages/portals src/main.jsx src/Router.jsx src/components/FormComponent.jsx src/components/Sponsors.jsx src/components/IIMTSignature.jsx src/pages/ContactPage.jsx src/pages/RegisterPage.jsx src/pages/LoginPage.jsx src/pages/SpeakerApplyPage.jsx scripts/qa-site.mjs scripts/build-images.mjs vite.config.js",
+    "lint:site": "eslint src/app src/ui src/screens src/context src/data src/services src/pages/portals src/main.jsx src/Router.jsx src/components/IIMTSignature.jsx src/pages/RegisterPage.jsx src/pages/LoginPage.jsx scripts/qa-site.mjs scripts/build-images.mjs vite.config.js",
     "test:site": "node scripts/qa-site.mjs",
     "preview": "vite preview"
   },

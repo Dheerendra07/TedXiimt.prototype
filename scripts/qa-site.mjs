@@ -94,6 +94,14 @@ for (const size of Object.keys(sizes)) {
     check(await page.locator('.player[data-mode="mini"]').count() === 1, `${name}: the mini player should survive a page change`);
   });
 
+  job('footer', size, '/about', async (page, name) => {
+    check(await page.locator('.brand').textContent() === 'TEDxIIMT' && !await page.locator('.brand svg').count(), `${name}: the logo should be plain letters`);
+    const links = await page.locator('.foot nav a').evaluateAll((all) => all.map((link) => link.getAttribute('href')));
+    check(links.length >= 15 && links.every((link) => paths.includes(link)), `${name}: a link leads nowhere`, links.find((link) => !paths.includes(link)));
+    await page.locator('.foot').getByRole('button', { name: 'Dark', exact: true }).click();
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+  });
+
   job('talks', size, '/talks', async (page, name) => {
     const cards = page.locator('.talk-grid .talk-open');
     await cards.first().waitFor();
@@ -119,7 +127,7 @@ for (const size of Object.keys(sizes)) {
 
   job('theme', size, '/more', async (page, name) => {
     for (const theme of ['Dark', 'Light']) {
-      await page.getByRole('button', { name: theme, exact: true }).click();
+      await page.locator('main').getByRole('button', { name: theme, exact: true }).click();
       await page.waitForFunction((value) => document.documentElement.dataset.theme === value, theme.toLowerCase());
     }
     await page.reload();

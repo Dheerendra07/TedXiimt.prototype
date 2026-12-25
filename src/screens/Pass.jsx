@@ -17,7 +17,7 @@ const loadImage = (src) => new Promise((resolve, reject) => { const img = new Im
 
 /** Draws the pass as a 1080 x 1440 picture that can be saved or shared. */
 const drawPass = async ({ name, breaks }, qr) => {
-  await Promise.all([document.fonts.load('900 100px "Archivo Variable"'), document.fonts.load('600 40px "Archivo Variable"')]);
+  await Promise.all([document.fonts.load('800 100px "Archivo Variable"'), document.fonts.load('600 40px "Archivo Variable"')]);
   const canvas = Object.assign(document.createElement('canvas'), { width: 1080, height: 1440 });
   const c = canvas.getContext('2d');
   c.fillStyle = '#EB0028';
@@ -33,11 +33,11 @@ const drawPass = async ({ name, breaks }, qr) => {
   c.arc(880, 1240, 230, 0, Math.PI * 2);
   c.fill();
   c.textBaseline = 'alphabetic';
-  c.font = '900 62px "Archivo Variable"';
+  c.font = '800 62px "Archivo Variable"';
   c.letterSpacing = '-4px';
   c.fillText('TEDx', 130, 206);
   const w = c.measureText('TEDx').width;
-  c.fillStyle = '#0a0a0b';
+  c.fillStyle = '#1d1d20';
   c.fillText('IIMT', 136 + w, 206);
   c.letterSpacing = '0px';
   c.font = '600 36px "Archivo Variable"';
@@ -45,11 +45,11 @@ const drawPass = async ({ name, breaks }, qr) => {
   c.textAlign = 'right';
   c.fillText('Fan pass', 950, 202);
   c.textAlign = 'left';
-  c.fillStyle = '#0a0a0b';
+  c.fillStyle = '#1d1d20';
   let y = 400;
   name.toUpperCase().split(/\s+/).slice(0, 3).forEach((word) => {
     let size = 176;
-    do { c.font = `900 ${size}px "Archivo Variable"`; c.letterSpacing = `${-size * 0.045}px`; size -= 4; } while (c.measureText(word).width > 820 && size > 40);
+    do { c.font = `800 ${size}px "Archivo Variable"`; c.letterSpacing = `${-size * 0.045}px`; size -= 4; } while (c.measureText(word).width > 820 && size > 40);
     c.fillText(word, 126, y);
     y += Math.max(size * 0.88, 70);
   });
@@ -123,7 +123,7 @@ const Pass = () => {
             <div className="pass-top"><Wordmark /><span>Fan pass</span></div>
             <p className={`pass-name ${pass.made ? '' : 'is-blank'}`} style={{ '--chars': Math.max(longest, 5) }}>{words.map((w, i) => <span key={`${w}${i}`}>{w}</span>)}</p>
             <p className="pass-breaks">Here to break {pass.breaks}</p>
-            <div className="pass-qr"><QRCodeCanvas ref={qr} value={`${window.location.origin}/talks`} size={300} marginSize={0} bgColor="#ffffff" fgColor="#0a0a0b" /></div>
+            <div className="pass-qr"><QRCodeCanvas ref={qr} value={`${window.location.origin}/talks`} size={300} marginSize={0} bgColor="#ffffff" fgColor="#1d1d20" /></div>
             <i className="pass-dot" aria-hidden="true" />
             <Motion.i className="pass-shine" style={{ background: shine }} aria-hidden="true" />
           </Motion.div>

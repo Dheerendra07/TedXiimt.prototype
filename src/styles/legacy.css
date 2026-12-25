@@ -35,7 +35,6 @@
   --text-sm: 0.9375rem;
   background: var(--bg);
   color: var(--label);
-  padding-bottom: var(--tab-space);
   overflow-x: clip;
 }
 :root:not([data-theme='dark']) .legacy {

@@ -11,7 +11,7 @@ const NotFound = () => (
     <h1 className="large-title">This page broke the flow.</h1>
     <p className="lede">The link is old or has a typo. Everything else is still here.</p>
     <div className="actions">
-      <a className="button primary" href="/">Go home</a>
+      <a className="button red" href="/">Go home</a>
       <a className="button tinted" href="/talks">Watch the talks</a>
     </div>
   </main>
