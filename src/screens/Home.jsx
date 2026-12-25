@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react';
-import FlowTitle from '../ui/FlowTitle';
+import StageHero from '../ui/StageHero';
 import TalkCard from '../ui/TalkCard';
 import IdeaWall from '../ui/IdeaWall';
-import Footer from '../ui/Footer';
 import { useEdition } from '../context/EditionContext';
 import { editionPhase, formatDate } from '../app/edition';
 import { MOMENTS, TALKS } from '../data/talks';
@@ -28,12 +27,12 @@ const NextEdition = ({ edition }) => {
     <section className="next" aria-labelledby="next-title">
       {state.phase === 'upcoming' && (
         <>
-          <h2 id="next-title" className="display">{formatDate(state.start, { day: 'numeric', month: 'long' })}.<br />Be in the room.</h2>
+          <h2 id="next-title" className="heading">{formatDate(state.start, { day: 'numeric', month: 'long' })}.<br />Be in the room.</h2>
           <p className="next-clock"><b>{state.days}</b> days <b>{state.hours}</b> hours <b>{state.minutes}</b> min</p>
         </>
       )}
-      {state.phase === 'live' && <><h2 id="next-title" className="display">We’re on stage<br />right now.</h2><p>{edition.venue}</p></>}
-      {(state.phase === 'past' || state.phase === 'unknown') && <><h2 id="next-title" className="display">No date yet<br />for the next one.</h2><p>Make your pass now. The date lands here first.</p></>}
+      {state.phase === 'live' && <><h2 id="next-title" className="heading">We’re on stage<br />right now.</h2><p>{edition.venue}</p></>}
+      {(state.phase === 'past' || state.phase === 'unknown') && <><h2 id="next-title" className="heading">No date yet<br />for the next one</h2><p>Make your pass now. The date lands here first.</p></>}
       <a className="button white" href="/pass">Make my pass</a>
     </section>
   );
@@ -51,7 +50,7 @@ const Rail = () => {
   return (
     <section className="talks-section" aria-labelledby="talks-title">
       <div className="section-head">
-        <h2 id="talks-title" className="display">The talks</h2>
+        <h2 id="talks-title" className="heading">The talks</h2>
         <div className="rail-buttons">
           <button type="button" className="round-button" onClick={() => move(-1)} disabled={edge.start} aria-label="Earlier talks"><ChevronLeft size={22} /></button>
           <button type="button" className="round-button" onClick={() => move(1)} disabled={edge.end} aria-label="More talks"><ChevronRight size={22} /></button>
@@ -69,20 +68,19 @@ const Home = () => {
   const { start, phase } = editionPhase(activeEdition);
   return (
     <main id="main-content" className="home">
-      <section className="hero">
-        <FlowTitle aside={<>{formatDate(start)}<br />IIMT, Meerut</>} />
+      <StageHero>
         <div className="hero-copy">
           <p>{phase === 'upcoming' ? `${activeEdition.theme} lands on ${formatDate(start)}. ` : `${WORDS[TALKS.length] || TALKS.length} talks from a seminar hall in Meerut. `}Pull the red dot to break the flow.</p>
           <div className="actions">
-            <a className="button primary" href="/talks">Watch the talks</a>
-            <a className="button tinted" href="/pass">Get your pass</a>
+            <a className="button red" href="/talks">Watch the talks</a>
+            <a className="button glassy" href="/pass">Get your pass</a>
           </div>
         </div>
-      </section>
+      </StageHero>
       <Rail />
       <IdeaWall />
       <section aria-labelledby="day-title">
-        <div className="section-head"><h2 id="day-title" className="display">On the day</h2></div>
+        <div className="section-head"><h2 id="day-title" className="heading">On the day</h2></div>
         <div className="day">
           {MOMENTS.map((moment) => (
             <a key={moment.id} href={`/moments?clip=${moment.id}`} className={moment.wide ? 'is-wide' : ''}>
@@ -93,13 +91,12 @@ const Home = () => {
         </div>
       </section>
       <section aria-labelledby="crew-title">
-        <div className="section-head"><h2 id="crew-title" className="display">{CREW.length} people<br />ran this show</h2><a className="button tinted" href="/crew">Meet the crew</a></div>
+        <div className="section-head"><h2 id="crew-title" className="heading">{CREW.length} people<br />ran this show</h2><a className="button tinted" href="/crew">Meet the crew</a></div>
         <div className="faces">
           {CREW.map((person) => <a key={person.slug} href={`/crew?who=${person.slug}`} aria-label={`${person.name}, ${person.role}`}><img src={person.photo} alt="" width="480" height="600" loading="lazy" decoding="async" /></a>)}
         </div>
       </section>
       <NextEdition edition={activeEdition} />
-      <Footer />
     </main>
   );
 };

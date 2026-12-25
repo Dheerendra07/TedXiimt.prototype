@@ -5,9 +5,21 @@ const home = { load: () => import('../screens/Home'), title: 'TEDxIIMT Universit
 const talks = { load: () => import('../screens/Talks'), title: 'Talks | TEDxIIMT University', description: 'Every talk from TEDxIIMT University 2025: Break the Flow. Search, save and pick up where you left off.', tab: '/talks', name: 'Talks' };
 const crew = { load: () => import('../screens/Crew'), title: 'The crew | TEDxIIMT University', description: 'The people who organised TEDxIIMT University.', tab: '/more', name: 'The crew' };
 const questions = { load: () => import('../screens/Questions'), title: 'Questions | TEDxIIMT University', description: 'The next date, the venue, the talks and your pass.', tab: '/more', name: 'Questions' };
+const more = (load, name, description) => ({ load, title: `${name} | TEDxIIMT University`, description, tab: '/more', name });
+const about = more(() => import('../screens/About'), 'What is TEDx?', 'What TEDx is, what TED is, and what TEDxIIMT University is about.');
+const venue = more(() => import('../screens/Venue'), 'Venue', 'Seminar Hall, 2nd floor, B Block, IIMT University, Meerut. Map, address and how to get here.');
+const expect = more(() => import('../screens/Expect'), 'The day', 'How a day at TEDxIIMT University runs, and what to bring.');
+const access = more(() => import('../screens/Access'), 'Accessibility', 'Support at the venue, and how to ask for what you need.');
+const conduct = more(() => import('../screens/Conduct'), 'Code of conduct', 'What we expect from everyone, and how to report a problem.');
+const partners = more(() => import('../screens/Partners'), 'Partners', 'The partners behind TEDxIIMT University, and how to join them.');
+const partnerForm = more(() => import('../screens/PartnerForm'), 'Become a partner', 'Apply to partner with TEDxIIMT University.');
+const contact = more(() => import('../screens/Contact'), 'Contact', 'Write to the team behind TEDxIIMT University.');
+const speak = more(() => import('../screens/Speak'), 'Speak', 'Send your idea for a talk at TEDxIIMT University.');
+const attend = more(() => import('../screens/Attend'), 'Register', 'Leave your details for the next TEDxIIMT University.');
+const editions = more(() => import('../screens/Editions'), 'Past editions', 'Every edition of TEDxIIMT University, with its talks, photos and people.');
 
-// `load` pages in src/screens use the new design. Everything marked by legacy() keeps its own
-// layout and picks up the new colours, type and corners from src/styles/legacy.css.
+// Pages in src/screens share one design. Everything marked by legacy() needs the backend, keeps its own
+// layout and picks up the colours, type and corners from src/styles/legacy.css.
 const screens = {
   '/': home,
   '/home': home,
@@ -21,63 +33,36 @@ const screens = {
   '/faq': questions,
   '/faqs': questions,
   '/more': { load: () => import('../screens/More'), title: 'More | TEDxIIMT University', description: 'About, venue, partners, questions and settings.', tab: '/more', name: 'More' },
+  '/about': about,
+  '/venue': venue,
+  '/what-to-expect': expect,
+  '/accessibility': access,
+  '/code-of-conduct': conduct,
+  '/conduct': conduct,
+  '/partners': partners,
+  '/sponsors': partners,
+  '/sponsor-form': partnerForm,
+  '/join-us/sponsor': partnerForm,
+  '/contact': contact,
+  '/speaker-apply': speak,
+  '/join-us/speaker': speak,
+  '/attendee-form': attend,
+  '/tickets': attend,
+  '/join-us/attendee': attend,
+  '/library': editions,
 };
 
-const pages = {  '/about': {
-    load: () => import('../pages/AboutPage'),
-    title: 'About TEDx | TEDxIIMT University',
-    description: 'Our mission, vision, and TED philosophy at IIMT University.'
-  },
+const pages = {
   '/schedule': {
     load: () => import('../pages/SchedulePage'),
     title: 'Schedule & Run of Show | TEDxIIMT University',
     description: 'Full event agenda, technical cue sheet, and session timeline.',
     requiredRole: 'admin',
   },
-  '/library': {
-    load: () => import('../pages/LibraryPage'),
-    title: 'Archive Library | TEDxIIMT University',
-    description: 'Explore historical event editions (2025, 2024, 2023) and talk recordings.'
-  },
   '/register': {
     load: () => import('../pages/RegisterPage'),
     title: 'Register & Get Ticket | TEDxIIMT University',
     description: 'Reserve your delegate seat for TEDxIIMT University 2025.'
-  },
-  '/tickets': {
-    load: () => import('../pages/AttendeeForm'),
-    title: 'Register & Get Ticket | TEDxIIMT University',
-    description: 'Reserve your delegate seat for TEDxIIMT University 2025.'
-  },
-  '/join-us/attendee': {
-    load: () => import('../pages/AttendeeForm'),
-    title: 'Register & Get Ticket | TEDxIIMT University',
-    description: 'Reserve your delegate seat for TEDxIIMT University 2025.'
-  },
-  '/attendee-form': {
-    load: () => import('../pages/AttendeeForm'),
-    title: 'Attendee Registration | TEDxIIMT University',
-    description: 'Register to attend TEDxIIMT University and be part of the experience.'
-  },
-  '/join-us/sponsor': {
-    load: () => import('../pages/SponsorForm'),
-    title: 'Sponsorship Application | TEDxIIMT University',
-    description: 'Partner with TEDxIIMT University and support ideas worth spreading.'
-  },
-  '/sponsor-form': {
-    load: () => import('../pages/SponsorForm'),
-    title: 'Sponsorship Application | TEDxIIMT University',
-    description: 'Partner with TEDxIIMT University and support ideas worth spreading.'
-  },
-  '/speaker-apply': {
-    load: () => import('../pages/SpeakerApplyPage'),
-    title: 'Apply to Speak | TEDxIIMT University',
-    description: 'Submit your talk proposal for TEDxIIMT University.'
-  },
-  '/join-us/speaker': {
-    load: () => import('../pages/SpeakerApplyPage'),
-    title: 'Apply to Speak | TEDxIIMT University',
-    description: 'Submit your talk proposal for TEDxIIMT University.'
   },
   '/login': {
     load: () => import('../pages/LoginPage'),
@@ -88,16 +73,6 @@ const pages = {  '/about': {
     load: () => import('../pages/LoginPage'),
     title: 'Member Login | TEDxIIMT University',
     description: 'Sign in to access your role-based portal.'
-  },
-  '/code-of-conduct': {
-    load: () => import('../pages/CodeOfConductPage'),
-    title: 'Code of Conduct | TEDxIIMT University',
-    description: 'Official Code of Conduct, expected behaviors, and safety standards.'
-  },
-  '/conduct': {
-    load: () => import('../pages/CodeOfConductPage'),
-    title: 'Code of Conduct | TEDxIIMT University',
-    description: 'Official Code of Conduct, expected behaviors, and safety standards.'
   },
   // Portals
   '/portal/admin': {
@@ -146,36 +121,6 @@ const pages = {  '/about': {
     title: 'Editorial & Stories | TEDxIIMT University',
     description: 'Ideas, insights, and stories from TEDxIIMT University.'
   },
-  '/venue': {
-    load: () => import('../pages/VenuePage'),
-    title: 'Venue & Directions | TEDxIIMT University',
-    description: 'Campus map and directions to Seminar Hall 2nd Floor B Block, IIMT Meerut.'
-  },
-  '/what-to-expect': {
-    load: () => import('../pages/WhatToExpectPage'),
-    title: 'What to Expect | TEDxIIMT University',
-    description: 'Complete guide to the TEDxIIMT University experience.'
-  },
-  '/accessibility': {
-    load: () => import('../pages/AccessibilityPage'),
-    title: 'Accessibility & Inclusion | TEDxIIMT University',
-    description: 'Accessibility accommodations and campus support.'
-  },
-  '/sponsors': {
-    load: () => import('../pages/SponsorsPage'),
-    title: 'Sponsors & Partners | TEDxIIMT University',
-    description: 'Generous partners and vision sponsors.'
-  },
-  '/partners': {
-    load: () => import('../pages/SponsorsPage'),
-    title: 'Sponsors & Partners | TEDxIIMT University',
-    description: 'Generous partners and vision sponsors.'
-  },
-  '/contact': {
-    load: () => import('../pages/ContactPage'),
-    title: 'Contact Us | TEDxIIMT University',
-    description: 'Get in touch with the organizing licensee and team.'
-  },
 };
 
 const legacy = (route) => ({ ...route, tab: '/more', legacy: true, name: route.title.split('|')[0].trim() });
@@ -192,7 +137,7 @@ export const findRoute = (path) => {
   if (pages[path]) return legacy(pages[path]);
   if (path.startsWith('/archive/')) {
     const edition = getArchiveEdition(path.split('/')[2]);
-    return legacy({ load: () => import('../pages/ArchiveEditionPage'), title: `${edition.year} edition | TEDxIIMT University`, description: edition.description });
+    return more(() => import('../screens/Edition'), `${edition.year} edition`, edition.description);
   }
   if (path.startsWith('/blog/') || path.startsWith('/stories/')) {
     return legacy({ load: () => import('../pages/BlogPost'), title: 'Story | TEDxIIMT University', description: 'Read the latest stories and insights from TEDxIIMT University.' });

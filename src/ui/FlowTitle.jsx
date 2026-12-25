@@ -2,13 +2,13 @@ import React, { useEffect, useRef } from 'react';
 import { buzz } from '../app/store';
 import { navigate } from '../app/nav';
 
-const ROWS = [['B', 'R', 'E', 'A', 'K'], ['T', 'H', 'E'], ['F', 'L', 'dot', 'W']];
+const ROWS = [['B', 'r', 'e', 'a', 'k', ' ', 't', 'h', 'e'], ['F', 'l', 'dot', 'w']];
 
 /**
- * The headline is a small physics toy. The red dot is the "O" in FLOW: pull it out and the
+ * The headline is a small physics toy. The red dot is the "o" in Flow: pull it out and the
  * letters lose their balance, throw it and it knocks into them, tap it and it opens your pass.
  */
-const FlowTitle = ({ aside }) => {
+const FlowTitle = () => {
   const stage = useRef(null);
   const dotRef = useRef(null);
   const letterRefs = useRef([]);
@@ -46,7 +46,7 @@ const FlowTitle = ({ aside }) => {
         const c = centre(el);
         const rest = Math.hypot(c.x - home.x, c.y - home.y);
         const reach = Math.min(home.r + Math.min(c.w, c.h) * 0.42, rest * 0.98);
-        return { el, ...c, reach, ox: letters[i]?.ox || 0, oy: letters[i]?.oy || 0, or: letters[i]?.or || 0, vx: 0, vy: 0, vr: 0, last: el.dataset.letter === 'W', near: el.dataset.letter === 'L' };
+        return { el, ...c, reach, ox: letters[i]?.ox || 0, oy: letters[i]?.oy || 0, or: letters[i]?.or || 0, vx: 0, vy: 0, vr: 0, last: el.dataset.letter === 'w', near: el.dataset.letter === 'l' };
       });
       bounds = { left: -box.left + home.r, right: window.innerWidth - box.left - home.r, top: -home.r * 0.6, bottom: box.height + home.r * 1.4 };
     };
@@ -203,18 +203,18 @@ const FlowTitle = ({ aside }) => {
   let index = -1;
   return (
     <div className="flow" ref={stage}>
-      <h1 className="sr-only">Break the flow</h1>
+      <h1 className="sr-only">Break the Flow</h1>
       {ROWS.map((row, r) => (
         <div className={`flow-row flow-row-${r}`} key={row.join('')}>
-          {row.map((letter) => {
+          {row.map((letter, i) => {
             if (letter === 'dot') {
               return <a key="dot" ref={dotRef} href="/pass" draggable={false} className="flow-dot" aria-label="Open your pass" />;
             }
+            if (letter === ' ') return <span key="space" className="flow-space" aria-hidden="true" />;
             index += 1;
             const at = index;
-            return <span key={letter} aria-hidden="true" data-letter={letter} className="flow-letter" ref={(el) => { letterRefs.current[at] = el; }}>{letter}</span>;
+            return <span key={`${letter}${i}`} aria-hidden="true" data-letter={letter} className="flow-letter" ref={(el) => { letterRefs.current[at] = el; }}>{letter}</span>;
           })}
-          {r === 1 && <p className="flow-note">{aside}</p>}
         </div>
       ))}
     </div>

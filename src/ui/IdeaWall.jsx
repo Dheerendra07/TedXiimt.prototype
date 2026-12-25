@@ -67,7 +67,7 @@ const IdeaWall = () => {
   return (
     <section className="wall-section" aria-labelledby="wall-title">
       <div className="wall-copy">
-        <h2 id="wall-title" className="display">What would you break?</h2>
+        <h2 id="wall-title" className="heading">What would you break?</h2>
         <p>Drag the notes around, throw one, or add your own.</p>
         <button type="button" className="button tinted" onClick={() => setOpen(true)}>Add your idea</button>
       </div>

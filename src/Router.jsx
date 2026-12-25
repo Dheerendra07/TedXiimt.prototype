@@ -8,6 +8,7 @@ import Player, { PlayerProvider } from './ui/Player';
 import { usePlayer } from './ui/playerContext';
 import { TabBar, TopBar } from './ui/Shell';
 import SearchSheet from './ui/SearchSheet';
+import Footer from './ui/Footer';
 import SkipToContent from './components/SkipToContent';
 
 
@@ -161,10 +162,10 @@ const Router = () => {
           <SkipToContent />
           <TopBar onSearch={() => setSearching(true)} title={blocked ? undefined : page?.route.name} />
           {error && (
-            <main id="main-content" className="screen"><div className="empty-state" role="alert"><p>That page didn’t load. Check your connection and try again.</p><button type="button" className="button primary" onClick={() => show(window.location.pathname + window.location.search)}>Try again</button></div></main>
+            <main id="main-content" className="screen"><div className="empty-state" role="alert"><p>That page didn’t load. Check your connection and try again.</p><button type="button" className="button red" onClick={() => show(window.location.pathname + window.location.search)}>Try again</button></div></main>
           )}
           {!error && page && Component && !waiting && (
-            <div key={page.key} className={page.route.legacy ? 'page legacy' : 'page'}><Component /></div>
+            <div key={page.key} className={page.route.legacy ? 'page legacy' : 'page'}><Component />{!page.route.bare && <Footer />}</div>
           )}
           <TabBar active={page?.route.tab} />
         </div>

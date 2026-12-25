@@ -12,7 +12,7 @@ const NotOpen = () => {
         {stories ? 'Nothing is published here so far. The talks are a good place to start.' : 'Talks, clips, photos and your fan pass all work without signing in. For anything else, write to the team.'}
       </p>
       <div className="actions">
-        <a className="button primary" href="/talks">Watch the talks</a>
+        <a className="button red" href="/talks">Watch the talks</a>
         {stories ? <a className="button tinted" href="/gallery">See the photos</a> : <a className="button tinted" href="/contact">Contact the team</a>}
       </div>
     </main>

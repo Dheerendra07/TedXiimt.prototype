@@ -36,7 +36,7 @@ const Crew = () => {
             <img src={shownPerson.photo} alt={shownPerson.name} width="480" height="600" />
             <p className="person-role">{shownPerson.role}</p>
             <p>{shownPerson.bio}</p>
-            {shownPerson.linkedin && <a className="button primary" href={shownPerson.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={19} /></a>}
+            {shownPerson.linkedin && <a className="button red" href={shownPerson.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={19} /></a>}
           </div>
         )}
       </Sheet>
