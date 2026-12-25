@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import emailjs from 'emailjs-com';
+import api, { isServerDown } from '../services/api';
+import MailFallback from '../ui/MailFallback';
 
-const FormComponent = ({ formType, title, description, fields }) => {
+const FormComponent = ({ formType, inquiryType, title, description, fields }) => {
   const [formData, setFormData] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -21,26 +23,21 @@ const FormComponent = ({ formType, title, description, fields }) => {
     setSubmitStatus(null);
 
     try {
-      // EmailJS configuration
-      const templateParams = {
-        form_type: formType,
-        to_email: 'adityarajvmc133@gmail.com',
-        ...formData,
-        message: `New ${formType} application:\n\n${Object.entries(formData).map(([key, value]) => `${key}: ${value}`).join('\n')}`
-      };
-
-      await emailjs.send(
-        'YOUR_SERVICE_ID', // You'll need to replace this with actual EmailJS service ID
-        'YOUR_TEMPLATE_ID', // You'll need to replace this with actual EmailJS template ID
-        templateParams,
-        'YOUR_PUBLIC_KEY' // You'll need to replace this with actual EmailJS public key
-      );
-
+      await api.post('/api/services/contact/', {
+        name: formData.fullName || formData.contactPerson,
+        email: formData.email,
+        subject: `${formType} application`,
+        message: fields
+          .filter(({ name }) => formData[name])
+          .map(({ name, label }) => `${label}: ${formData[name]}`)
+          .join('\n'),
+        inquiry_type: inquiryType,
+      });
       setSubmitStatus('success');
       setFormData({});
     } catch (error) {
-      console.error('Error sending email:', error);
-      setSubmitStatus('error');
+      setErrorMessage(error.message);
+      setSubmitStatus(isServerDown(error) ? 'offline' : 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -132,13 +129,15 @@ const FormComponent = ({ formType, title, description, fields }) => {
           </motion.div>
         )}
 
+        {submitStatus === 'offline' && <MailFallback subject={`${formType} application`} fields={formData} />}
+
         {submitStatus === 'error' && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="mt-6 p-4 bg-red-500/20 border border-red-500/30 rounded-lg text-red-400 text-center"
           >
-            Sorry, there was an error submitting your application. Please try again.
+            {errorMessage || 'Sorry, there was an error submitting your application. Please try again.'}
           </motion.div>
         )}
       </motion.div>

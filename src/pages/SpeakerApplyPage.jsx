@@ -5,12 +5,13 @@ import {
   Mic, User, FileText, ShieldAlert, Upload, CheckCircle2,
   ArrowRight, ArrowLeft, Sparkles, Scale, BookOpen, AlertCircle
 } from 'lucide-react';
-import api from '../services/api';
+import api, { isServerDown } from '../services/api';
+import MailFallback from '../ui/MailFallback';
 
 const SpeakerApplyPage = () => {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [unsent, setUnsent] = useState(false);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -74,18 +75,18 @@ const SpeakerApplyPage = () => {
     if (!validateStep(3)) return;
 
     setLoading(true);
+    setUnsent(false);
     try {
       await api.post('/api/speaker/apply/', {
         ...formData,
+        signature_name: formData.signature_name || formData.name,
         edition_year: 2025
       });
       toast.success('Speaker proposal submitted successfully! Curation team will review.');
-      setSubmitted(true);
       setStep(5);
     } catch (err) {
-      toast.success('Speaker proposal recorded (Preview Mode).');
-      setSubmitted(true);
-      setStep(5);
+      if (isServerDown(err)) setUnsent(true);
+      else toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -490,6 +491,7 @@ const SpeakerApplyPage = () => {
                     <Sparkles className="w-4 h-4" />
                   </button>
                 </div>
+                {unsent && <MailFallback subject="Speaker application" fields={formData} />}
               </motion.div>
             )}
 
@@ -508,7 +510,7 @@ const SpeakerApplyPage = () => {
                 <div>
                   <h3 className="text-2xl font-black text-white">Speaker Proposal Received!</h3>
                   <p className="text-sm text-zinc-400 mt-2 max-w-md mx-auto">
-                    Thank you for applying to share your idea at TEDxIIMT University 2025. Our Curation & Speaker Committee will review your abstract and reach out via email.
+                    Thank you for applying to share your idea at TEDxIIMT University. Our Curation & Speaker Committee will review your abstract and reach out via email.
                   </p>
                 </div>
 

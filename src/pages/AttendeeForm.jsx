@@ -118,6 +118,7 @@ const AttendeeForm = () => {
 
           <FormComponent
             formType="Attendee"
+            inquiryType="ticketing"
             title="Attendee Registration"
             description="Register to attend TEDxIIMT UNIVERSITY and be part of an unforgettable experience filled with inspiring talks, networking opportunities, and ideas worth spreading."
             fields={attendeeFields}

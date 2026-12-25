@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Mail, Phone, MapPin, Send, MessageSquare, Clock, Sparkles } from 'lucide-react';
-import api from '../services/api';
+import api, { isServerDown } from '../services/api';
+import MailFallback from '../ui/MailFallback';
+import { useEdition } from '../context/EditionContext';
+import { editionPhase } from '../app/edition';
 
 const ContactPage = () => {
   const [formData, setFormData] = useState({
@@ -13,6 +16,8 @@ const ContactPage = () => {
     inquiry_type: 'general'
   });
   const [loading, setLoading] = useState(false);
+  const [unsent, setUnsent] = useState(false);
+  const { phase } = editionPhase(useEdition().activeEdition);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -21,6 +26,7 @@ const ContactPage = () => {
       return;
     }
     setLoading(true);
+    setUnsent(false);
     try {
       const res = await api.post('/api/services/contact/', {
         name: formData.name,
@@ -32,7 +38,8 @@ const ContactPage = () => {
       toast.success(res.message || 'Your inquiry has been submitted directly to the TEDx organizing team.');
       setFormData({ name: '', email: '', subject: 'General Inquiry', message: '', inquiry_type: 'general' });
     } catch (err) {
-      toast.error(err.message || 'Failed to send message. Please try again.');
+      if (isServerDown(err)) setUnsent(true);
+      else toast.error(err.message || 'Failed to send message. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -88,7 +95,7 @@ const ContactPage = () => {
               <div className="w-10 h-10 rounded-xl bg-[#EB0028]/10 text-[#EB0028] flex items-center justify-center">
                 <Clock className="w-5 h-5" />
               </div>
-              <h4 className="text-base font-bold text-white">Event Date & Time</h4>
+              <h4 className="text-base font-bold text-white">{phase === 'past' ? 'Last event' : 'Event Date & Time'}</h4>
               <p className="text-xs text-zinc-400 font-mono">
                 November 11, 2025 • 09:00 AM - 05:00 PM IST
               </p>
@@ -184,6 +191,7 @@ const ContactPage = () => {
                 <Send className="w-4 h-4" />
                 {loading ? 'Transmitting Message...' : 'Send Message to Organizing Board'}
               </button>
+              {unsent && <MailFallback subject={`Website message: ${formData.subject}`} fields={formData} />}
             </form>
           </div>
 

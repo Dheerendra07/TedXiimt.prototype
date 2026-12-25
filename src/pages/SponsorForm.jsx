@@ -111,6 +111,7 @@ const SponsorForm = () => {
 
           <FormComponent
             formType="Sponsor"
+            inquiryType="sponsorship"
             title="Sponsorship Application"
             description="Partner with TEDxIIMT UNIVERSITY to reach an engaged audience of innovators, thinkers, and changemakers. Let's create something extraordinary together."
             fields={sponsorFields}

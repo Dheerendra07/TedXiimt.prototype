@@ -24,10 +24,12 @@ jobs:
           node-version: '22.23.4'
       - name: Install dependencies
         run: npm ci
-      - name: Lint changed hero components (ESLint)
-        run: npx eslint src/components/Hero.jsx src/components/Header.jsx src/components/PageScrollProgress.jsx src/components/FeaturedSpeakers.jsx src/components/SocialMedia.jsx src/components/Footer.jsx src/pages/HomePage.jsx
+      - name: Lint (ESLint)
+        run: npm run lint:site
       - name: Build (Vite)
         run: npm run build         # ensure "build": "vite build" in package.json
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
       - name: Install Playwright Chromium and Google Chrome
         if: github.event_name == 'pull_request'
         run: npx --yes playwright@1.56.0 install chromium chrome
@@ -43,22 +45,18 @@ jobs:
           done
           cat /tmp/tedx-vite-preview.log
           exit 1
-      - name: Capture homepage discovery, gallery and reels browser QA
+      - name: Check the site in a browser
         if: github.event_name == 'pull_request'
         run: |
           npm exec --yes --package=playwright@1.56.0 -- sh -c '
-            PLAYWRIGHT_MODULE="$(dirname "$(readlink -f "$(command -v playwright)")")/index.mjs" node scripts/qa-homepage-discovery.mjs
-            PLAYWRIGHT_MODULE="$(dirname "$(readlink -f "$(command -v playwright)")")/index.mjs" node scripts/qa-homepage-gallery.mjs
-            PLAYWRIGHT_MODULE="$(dirname "$(readlink -f "$(command -v playwright)")")/index.mjs" node scripts/qa-homepage-reels.mjs
-            PLAYWRIGHT_MODULE="$(dirname "$(readlink -f "$(command -v playwright)")")/index.mjs" node scripts/qa-homepage-surfaces.mjs
-            PLAYWRIGHT_MODULE="$(dirname "$(readlink -f "$(command -v playwright)")")/index.mjs" node scripts/qa-homepage-shell.mjs
+            PLAYWRIGHT_MODULE="$(dirname "$(readlink -f "$(command -v playwright)")")/index.mjs" node scripts/qa-site.mjs
           '
-      - name: Upload homepage visual QA screenshots
+      - name: Upload browser check screenshots
         if: always() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: homepage-visual-qa-screenshots
-          path: artifacts/homepage/*.png
+          name: site-qa-screenshots
+          path: artifacts/site/*.png
           if-no-files-found: warn
       - name: Upload build artifact for PRs
         if: github.event_name == 'pull_request'
@@ -85,6 +83,8 @@ jobs:
         run: npm ci
       - name: Build (production)
         run: npm run build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
       - name: Deploy to Azure Static Web App
         uses: Azure/static-web-apps-deploy@v1
         with:

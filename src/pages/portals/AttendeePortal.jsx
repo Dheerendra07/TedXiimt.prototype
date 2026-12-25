@@ -7,6 +7,7 @@ import {
   Download, Clock, CheckCircle2, AlertCircle, Share2
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import SampleNotice from '../../ui/SampleNotice';
 
 const AttendeePortal = () => {
   const { user } = useAuth();
@@ -15,8 +16,8 @@ const AttendeePortal = () => {
 
   const ticketData = {
     ticketNumber: 'TEDX-2025-00247',
-    attendeeName: user?.name || 'Aarav Sharma',
-    attendeeEmail: user?.email || 'attendee@tedxiimt.com',
+    attendeeName: user?.name || 'Guest',
+    attendeeEmail: user?.email || '',
     eventTitle: 'TEDxIIMT University 2025',
     theme: 'Break the Flow',
     date: 'November 11, 2025',
@@ -28,12 +29,13 @@ const AttendeePortal = () => {
 
   const handleUpdatePreferences = (e) => {
     e.preventDefault();
-    toast.success('Attendee catering and accessibility preferences updated.');
+    toast.info('Not saved. Preferences are not connected to the server yet, so please email the team.');
   };
 
   return (
     <div className="min-h-screen bg-black text-white pt-28 pb-20 px-4 sm:px-6 lg:px-8" id="main-content">
       <div className="max-w-5xl mx-auto space-y-8">
+        <SampleNotice>This ticket is an example and will not open the gate. Tickets and preferences are not connected to the server yet.</SampleNotice>
         
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
@@ -108,11 +110,11 @@ const AttendeePortal = () => {
 
               <div className="pt-2">
                 <button
-                  onClick={() => toast.success('Ticket downloaded as digital PDF.')}
+                  onClick={() => window.print()}
                   className="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold rounded-xl border border-zinc-700 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  Save Pass to Device
+                  Print or save as PDF
                 </button>
               </div>
 

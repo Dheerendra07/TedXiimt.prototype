@@ -50,7 +50,6 @@ const TEAM_MEMBER_RECORDS = [
     domain: 'organizer',
     photo_url: '/assets/kaif.jpeg',
     bio: 'Visionary leader coordinating overall strategy, university administration, and execution to deliver a world-class TEDx experience.',
-    email: 'kaifbilalibrahim@gmail.com',
     linkedin: 'https://www.linkedin.com/in/mohdkaifbilal/',
   },
 ];

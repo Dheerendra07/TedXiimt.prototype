@@ -1,0 +1,88 @@
+/*
+ * Pages that keep their original layout. Tailwind reads its colours, corners and type from CSS
+ * variables, so pointing those at the new tokens restyles every one of them in light and dark.
+ */
+.legacy {
+  --color-white: var(--label);
+  --color-black: var(--bg);
+  --color-zinc-950: var(--surface);
+  --color-zinc-900: var(--surface);
+  --color-zinc-800: var(--surface-2);
+  --color-zinc-700: color-mix(in srgb, var(--label) 22%, var(--surface));
+  --color-zinc-600: var(--label-2);
+  --color-zinc-500: var(--label-2);
+  --color-zinc-400: var(--label-2);
+  --color-zinc-300: color-mix(in srgb, var(--label) 82%, var(--bg));
+  --color-zinc-200: var(--label);
+  --color-zinc-100: var(--label);
+  --color-gray-950: var(--surface);
+  --color-gray-900: var(--surface);
+  --color-gray-800: var(--surface-2);
+  --color-gray-700: color-mix(in srgb, var(--label) 22%, var(--surface));
+  --color-gray-600: var(--label-2);
+  --color-gray-500: var(--label-2);
+  --color-gray-400: var(--label-2);
+  --color-gray-300: color-mix(in srgb, var(--label) 82%, var(--bg));
+  --color-gray-200: var(--label);
+  --color-gray-100: var(--label);
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  background: var(--bg);
+  color: var(--label);
+  padding-bottom: var(--tab-space);
+  overflow-x: clip;
+}
+:root:not([data-theme='dark']) .legacy {
+  --color-emerald-400: #0b7a4b;
+  --color-emerald-950: #d9f4e6;
+  --color-emerald-800: #a9dfc4;
+  --color-red-950: #fde4e8;
+  --color-red-900: #fbd3da;
+  --color-red-800: #f5b5c0;
+  --color-red-400: #b8001f;
+  --color-red-300: #b8001f;
+  --color-red-300: #b3001f;
+  --color-red-400: #c70023;
+  --color-amber-400: #8a5a00;
+  --color-yellow-400: #8a5a00;
+  --color-blue-400: #0a5fc2;
+  --color-purple-400: #7a3cc2;
+}
+.legacy :is([class~='bg-[#EB0028]'], [class~='bg-[#c90022]'], [class~='bg-[#ff1a3d]'], [class~='bg-red-600']) { --color-white: #fff; }
+.legacy [class*='bg-[#0a0a0a]'], .legacy [class*='bg-[#0E0E10]'], .legacy [class*='bg-[#111'] { background-color: var(--surface); }
+.legacy [class*='border-[#1a1a1a]'], .legacy [class*='border-zinc-800'], .legacy [class*='border-gray-800'] { border-color: var(--separator); }
+.legacy [class~='text-[#EB0028]'] { color: var(--red-text); }
+.legacy :is(h1, h2) { letter-spacing: -0.03em; }
+.legacy .font-black { font-weight: 850; }
+.legacy .uppercase { text-transform: none; letter-spacing: 0; }
+.legacy :is(input, textarea, select) { font-size: 17px; min-height: 48px; border-color: transparent; }
+.legacy input:is([type='checkbox'], [type='radio']) { min-height: 0; width: 20px; height: 20px; accent-color: var(--red); }
+
+/* Page openings: one plain left-aligned title, like the new screens, instead of badge + two-tone heading. */
+.legacy .rounded-full:has(+ :is(h1, h2)), .legacy .inline-block:has(> .h-1.w-20), .legacy .h-1.w-20, .legacy .blur-3xl { display: none; }
+.legacy .text-center:has(> h1), .legacy .text-center:has(> * > h1) { width: 100%; max-width: 72rem; margin-inline: auto; padding-block: 0; text-align: left; }
+.legacy .text-center:has(h1) :is(h1, p) { margin-inline: 0; padding-inline: 0; }
+.legacy h1 { font-size: clamp(34px, 4.4vw, 60px); font-weight: 800; line-height: 1.06; }
+.legacy :is(h1, h2) [class*='text-']:not(.inline-block:not(:last-child)), .legacy h2[class*='text-[#EB0028]'] { color: inherit; }
+.legacy section:has(h1) { padding-block: 0 20px; }
+.legacy section:has(h1) + section { padding-top: 36px; }
+.legacy section:has(h1) [class*='bg-gradient-to'], .legacy section[class*='bg-gradient-to']:has(h1) { background-image: none; }
+.legacy [class~='pt-28'], .legacy main[class*='pt-2'] { padding-top: calc(76px + var(--safe-top)); }
+@media (min-width: 1024px) { .legacy [class~='pt-28'], .legacy main[class*='pt-2'] { padding-top: 116px; } }
+/* Square red-edged boxes become the same soft cards used everywhere else. */
+.legacy :is([class*='bg-[#0a0a0a]'], [class*='bg-[#111']):is([class*='border-l-4'], [class*='border-2'], .border) { border: 0; border-radius: 24px; overflow: hidden; }
+.legacy [class~='bg-white/5'] { background: var(--surface); border-color: transparent; }
+.legacy [class~='bg-white/10'] { background: var(--fill); border-color: transparent; }
+
+.mail-fallback, .sample-notice { border-radius: 18px; background: var(--fill); color: var(--label); font-size: 15px; line-height: 1.45; text-align: left; }
+.mail-fallback { margin-top: 20px; padding: 18px; }
+.mail-fallback p { margin: 0 0 14px; }
+.mail-fallback .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.legacy .mail-fallback .button { min-height: 46px; font-size: 16px; }
+.sample-notice { margin-top: 0; padding: 13px 16px; }
