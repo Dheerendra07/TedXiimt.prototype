@@ -3,6 +3,16 @@ import api from '../services/api';
 
 const AuthContext = createContext(null);
 
+// A saved name counts only alongside a saved sign-in.
+const readSaved = (key) => {
+  if (!localStorage.getItem('tedx_access_token')) return null;
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+};
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -12,15 +22,16 @@ export const useAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('tedx_user');
-    return saved ? JSON.parse(saved) : null;
-  });
-  const [profile, setProfile] = useState(() => {
-    const saved = localStorage.getItem('tedx_profile');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState(() => readSaved('tedx_user'));
+  const [profile, setProfile] = useState(() => readSaved('tedx_profile'));
   const [loading, setLoading] = useState(true);
+
+  const forget = () => {
+    api.setToken(null);
+    ['tedx_refresh_token', 'tedx_user', 'tedx_profile'].forEach((key) => localStorage.removeItem(key));
+    setUser(null);
+    setProfile(null);
+  };
 
   useEffect(() => {
     const verifyUser = async () => {
@@ -39,7 +50,8 @@ export const AuthProvider = ({ children }) => {
           if (data.profile) localStorage.setItem('tedx_profile', JSON.stringify(data.profile));
         }
       } catch (err) {
-        console.log('[Auth] Token verification failed or server offline.');
+        // The server refused this sign-in. If it is only unreachable, keep it for the next visit.
+        if (err.status === 401 || err.status === 403) forget();
       } finally {
         setLoading(false);
       }
@@ -69,42 +81,6 @@ export const AuthProvider = ({ children }) => {
     return { success: true, user: data.user };
   };
 
-  const loginAsRole = (role) => {
-    const roleEmails = {
-      admin: 'admin@tedxiimt.com',
-      lead: 'lead@tedxiimt.com',
-      volunteer: 'volunteer@tedxiimt.com',
-      speaker: 'speaker@tedxiimt.com',
-      attendee: 'attendee@tedxiimt.com',
-    };
-    return login(roleEmails[role] || 'attendee@tedxiimt.com', 'Demo@123');
-  };
-
-  const register = async (formData) => {
-    try {
-      const data = await api.post('/api/accounts/register/', formData);
-      if (data.access) {
-        api.setToken(data.access);
-        if (data.refresh) localStorage.setItem('tedx_refresh_token', data.refresh);
-      }
-      if (data.user) {
-        setUser(data.user);
-        localStorage.setItem('tedx_user', JSON.stringify(data.user));
-      }
-      return { success: true, data };
-    } catch (err) {
-      const mockUser = {
-        id: Date.now(),
-        email: formData.email,
-        name: formData.name,
-        role: formData.role || 'attendee',
-      };
-      setUser(mockUser);
-      localStorage.setItem('tedx_user', JSON.stringify(mockUser));
-      return { success: true, data: { user: mockUser } };
-    }
-  };
-
   const logout = async () => {
     try {
       const refresh = localStorage.getItem('tedx_refresh_token');
@@ -112,12 +88,7 @@ export const AuthProvider = ({ children }) => {
         await api.post('/api/accounts/logout/', { refresh }).catch(() => {});
       }
     } finally {
-      api.setToken(null);
-      localStorage.removeItem('tedx_refresh_token');
-      localStorage.removeItem('tedx_user');
-      localStorage.removeItem('tedx_profile');
-      setUser(null);
-      setProfile(null);
+      forget();
     }
   };
 
@@ -126,8 +97,6 @@ export const AuthProvider = ({ children }) => {
     profile,
     loading,
     login,
-    loginAsRole,
-    register,
     logout,
     isAuthenticated: !!user,
     isAdmin: user?.role === 'admin',

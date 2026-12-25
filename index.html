@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TEDxIIMT University | Break the Flow — Official Event Platform</title>
   <meta name="description" content="Official website for TEDxIIMT University. Theme: Break the Flow. November 11, 2025 at IIMT University, Meerut. Ideas Worth Spreading." />
-  <meta name="theme-color" content="#050506" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TEDxIIMT" />
+  <link rel="manifest" href="/site.webmanifest" />
   <meta name="robots" content="index, follow" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="TEDxIIMT University" />
@@ -20,13 +24,18 @@
   <meta name="twitter:description" content="Official website for TEDxIIMT University. Theme: Break the Flow. Ideas Worth Spreading." />
   <link rel="canonical" href="/" />
 
-  <!-- Google Fonts: Inter (Official TEDx Brand Guideline Typography) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  </head>
+    <script>
+    // Set the theme before the first paint so the page never flashes the wrong colour.
+    (function () {
+      var choice = 'auto';
+      try { choice = localStorage.getItem('tedx-theme') || 'auto'; } catch (e) {}
+      var dark = choice === 'dark' || (choice === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
+</head>
 
-<body class="bg-black text-gray-100 font-sans antialiased selection:bg-[#EB0028] selection:text-white min-h-screen overflow-x-clip">
+<body>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

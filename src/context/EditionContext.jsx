@@ -32,7 +32,7 @@ export const EditionProvider = ({ children }) => {
         if (listRes.status === 'fulfilled' && listRes.value?.length > 0) {
           setEditionsList(listRes.value);
         }
-      } catch (e) {
+      } catch {
         console.log('[Edition] Using default initial edition data.');
       } finally {
         setLoading(false);
@@ -45,7 +45,7 @@ export const EditionProvider = ({ children }) => {
   const getEditionByYear = async (year) => {
     try {
       return await api.get(`/api/editions/events/${year}/`);
-    } catch (e) {
+    } catch {
       // Fallback
       return getArchiveEdition(year) || activeEdition;
     }

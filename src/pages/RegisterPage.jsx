@@ -75,19 +75,15 @@ const RegisterPage = () => {
         role: formData.role,
       });
 
-      if (!response?.user || !response.otp) {
-        throw new Error('The registration service did not return a verification code.');
+      if (!response?.user) {
+        throw new Error('The registration service returned an incomplete response.');
       }
 
       setFormData((current) => ({ ...current, otp: '' }));
       toast.success('Verification code sent to your email.');
       setStep(2);
     } catch (requestError) {
-      const responseErrors = requestError?.data;
-      const fieldError = responseErrors && Object.values(responseErrors)
-        .flat()
-        .find((message) => typeof message === 'string');
-      const message = fieldError || requestError?.message || 'Unable to create your account.';
+      const message = requestError?.message || 'Unable to create your account.';
       setError(message);
       toast.error(message);
     } finally {
@@ -95,37 +91,30 @@ const RegisterPage = () => {
     }
   };
 
-  // const handleVerifyEmail = async () => {
-  //   const validationError = validateStep(3);
-  //   if (validationError) {
-  //     setError(validationError);
-  //     return;
-  //   }
-
-  //   setLoading(true);
-  //   setError('');
-  //   try {
-  //     await api.post('/api/accounts/verify-email/', {
-  //       email: formData.email.trim().toLowerCase(),
-  //       otp: formData.otp,
-  //     });
-  //     toast.success('Email verified successfully.');
-  //     setStep(3);
-  //   } catch (requestError) {
-  //     const message = requestError?.data?.error || requestError?.message || 'Unable to verify your email.';
-  //     setError(message);
-  //     toast.error(message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-
-
   const handleVerifyEmail = async () => {
-    toast.success('Email verified successfully.');
-    setStep(3);
-  }
+    const validationError = validateStep(2);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    try {
+      await api.post('/api/accounts/verify-email/', {
+        email: formData.email.trim().toLowerCase(),
+        otp: formData.otp,
+      });
+      toast.success('Email verified.');
+      setStep(3);
+    } catch (requestError) {
+      const message = requestError?.message || 'Unable to verify your email.';
+      setError(message);
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleFinish = (event) => {
     event.preventDefault();

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { SPEAKER_COUNT } from '../data/archiveData';
 
 const WhatToExpectPage = () => {
   return (
@@ -79,7 +80,7 @@ const WhatToExpectPage = () => {
                       <ul className="space-y-3 ml-4">
                         <li className="flex gap-3">
                           <span className="text-[#EB0028] flex-shrink-0">•</span>
-                          <span>12+ inspiring speakers</span>
+                          <span>{SPEAKER_COUNT} inspiring speakers</span>
                         </li>
                         <li className="flex gap-3">
                           <span className="text-[#EB0028] flex-shrink-0">•</span>

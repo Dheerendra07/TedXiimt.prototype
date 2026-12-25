@@ -364,7 +364,7 @@ const AccessibilityPage = () => {
               
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <motion.a
-                  href="mailto:accessibility@tedxIIMT UNIVERSITY.com"
+                  href="mailto:tedxiimtuniversity@gmail.com?subject=Accessibility%20request"
                   className="bg-[#EB0028] hover:bg-[#ff1a3d] text-white px-8 py-4 text-lg font-semibold transition-all duration-300 inline-flex items-center justify-center"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.98 }}

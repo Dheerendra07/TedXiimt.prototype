@@ -8,9 +8,11 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import SampleNotice from '../../ui/SampleNotice';
 
 const AdminPortal = () => {
   const { user } = useAuth();
+  const [live, setLive] = useState(false);
   const [stats, setStats] = useState({
     edition: { year: 2025, theme: 'Break the Flow', capacity: 350 },
     kpis: {
@@ -29,24 +31,22 @@ const AdminPortal = () => {
   });
 
   const [requisitions, setRequisitions] = useState([]);
-  const [tasks, setTasks] = useState([]);
   const [broadcastSubject, setBroadcastSubject] = useState('');
   const [broadcastMessage, setBroadcastMessage] = useState('');
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'checkin' | 'requisitions' | 'tasks' | 'reports'
-  const [loading, setLoading] = useState(false);
 
   const fetchDashboardData = async () => {
-    try {
-      const [statsRes, reqRes, tasksRes] = await Promise.allSettled([
-        api.get('/api/organiser/stats/'),
-        api.get('/api/resources/requisitions/'),
-        api.get('/api/tasks/items/'),
-      ]);
-      if (statsRes.status === 'fulfilled' && statsRes.value) setStats(statsRes.value);
-      if (reqRes.status === 'fulfilled' && reqRes.value) setRequisitions(reqRes.value);
-      if (tasksRes.status === 'fulfilled' && tasksRes.value) setTasks(tasksRes.value);
-    } catch (e) {
-      console.log('[Admin] Using cached metrics.');
+    const [statsRes, reqRes] = await Promise.allSettled([
+      api.get('/api/organiser/stats/'),
+      api.get('/api/resources/requisitions/'),
+    ]);
+    if (statsRes.status === 'fulfilled' && statsRes.value?.kpis) {
+      setStats(statsRes.value);
+      setLive(true);
+    }
+    if (reqRes.status === 'fulfilled') {
+      const list = reqRes.value?.results || reqRes.value;
+      if (Array.isArray(list)) setRequisitions(list);
     }
   };
 
@@ -59,8 +59,8 @@ const AdminPortal = () => {
       await api.post(`/api/resources/requisitions/${id}/update_status/`, { status: 'approved', notes: 'Approved by University Organiser.' });
       toast.success(`Requisition #${id} approved successfully.`);
       fetchDashboardData();
-    } catch (e) {
-      toast.success(`Requisition #${id} approved (Preview Mode).`);
+    } catch (error) {
+      toast.error(`Requisition #${id} was not approved. ${error.message}`);
     }
   };
 
@@ -70,19 +70,21 @@ const AdminPortal = () => {
       toast.error('Please enter subject and message body.');
       return;
     }
-    toast.success('Broadcast notification queued for delivery to all 247 registered delegates & crew.');
-    setBroadcastSubject('');
-    setBroadcastMessage('');
+    toast.info('Not sent. Broadcast is not connected to the server yet, so your message is still here.');
   };
 
-  const handleDownloadReport = (type) => {
-    const endpoints = {
-      attendees: '/api/services/attendees-csv/',
-      tasks: '/api/services/tasks-excel/',
-      requisition: '/api/services/requisition-pdf/',
-    };
-    window.open(`http://localhost:8000${endpoints[type]}`, '_blank');
-    toast.success(`Generating ${type.toUpperCase()} report...`);
+  const handleDownloadReport = async (type) => {
+    const [endpoint, filename] = {
+      attendees: ['/api/services/attendees-csv/', 'tedx-attendees.csv'],
+      tasks: ['/api/services/tasks-excel/', 'tedx-tasks.xlsx'],
+      requisition: ['/api/services/requisition-pdf/', 'tedx-requisition.pdf'],
+    }[type];
+    try {
+      await api.download(endpoint, filename);
+      toast.success(`Saved ${filename}`);
+    } catch (error) {
+      toast.error(`The report was not downloaded. ${error.message}`);
+    }
   };
 
   const checkInPercent = Math.round(((stats.kpis?.total_checked_in || 0) / (stats.kpis?.total_registered || 1)) * 100);
@@ -90,6 +92,9 @@ const AdminPortal = () => {
   return (
     <div className="min-h-screen bg-black text-white pt-28 pb-20 px-4 sm:px-6 lg:px-8" id="main-content">
       <div className="max-w-7xl mx-auto space-y-8">
+        <SampleNotice>
+          {live ? 'The counts at the top are live. The requisition table below still shows examples.' : 'The server did not send any numbers, so every figure here is an example.'}
+        </SampleNotice>
         
         {/* Top Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
@@ -265,6 +270,13 @@ const AdminPortal = () => {
                   </span>
                 </div>
               </div>
+
+              {requisitions.filter((item) => item.status === 'pending' || item.status === 'submitted').map((item) => (
+                <div key={item.id} className="p-3.5 bg-zinc-900/80 border border-zinc-800 rounded-xl flex items-center justify-between gap-3">
+                  <div className="text-xs font-bold text-white">{item.title || `Requisition #${item.id}`}</div>
+                  <button onClick={() => handleApproveRequisition(item.id)} className="px-3 py-2 bg-[#EB0028] text-white text-xs font-bold rounded-lg">Approve</button>
+                </div>
+              ))}
 
               <button
                 onClick={() => setActiveTab('requisitions')}

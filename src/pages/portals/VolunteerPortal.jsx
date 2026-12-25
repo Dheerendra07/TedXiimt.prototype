@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import SampleNotice from '../../ui/SampleNotice';
 
 const VolunteerPortal = () => {
   const { user } = useAuth();
@@ -20,7 +21,7 @@ const VolunteerPortal = () => {
   const [reportText, setReportText] = useState('');
   
   // Gate Scanner State
-  const [scannerTicketInput, setScannerTicketInput] = useState('TEDX-2025-00247');
+  const [scannerTicketInput, setScannerTicketInput] = useState('');
   const [scanResult, setScanResult] = useState(null);
   const [scanning, setScanning] = useState(false);
 
@@ -38,7 +39,7 @@ const VolunteerPortal = () => {
       return;
     }
     setTasks(prev => prev.map(t => t.id === selectedTaskForReport.id ? { ...t, status: 'pending_review' } : t));
-    toast.success('Task report submitted for Lead review.');
+    toast.info('Marked on this screen only. Reports are not connected to the server yet.');
     setSelectedTaskForReport(null);
     setReportText('');
   };
@@ -48,23 +49,14 @@ const VolunteerPortal = () => {
     setScanning(true);
     try {
       const res = await api.post('/api/attendee/delegates/check_in_scan/', { ticket_number: scannerTicketInput });
-      setScanResult(res);
-      toast.success(res.message);
-    } catch (err) {
-      // Mock scanner response for demo
-      const mockResult = {
-        valid: true,
-        status: 'success',
-        message: `ENTRY APPROVED: Welcome to TEDxIIMT University!`,
-        attendee: {
-          user_name: 'Aarav Sharma',
-          ticket_number: scannerTicketInput,
-          dietary_choice: 'vegetarian',
-          organization: 'IIMT University B.Tech CSE'
-        }
-      };
-      setScanResult(mockResult);
-      toast.success(mockResult.message);
+      // Only an explicit yes from the server opens the gate.
+      const admitted = res?.valid === true;
+      setScanResult({ ...res, admitted, message: res?.message || (admitted ? 'Entry approved' : 'Entry not approved') });
+    } catch (error) {
+      setScanResult({
+        admitted: false,
+        message: error.offline ? 'Ticket not checked. We can’t reach the server, so check this guest against the printed list.' : `Entry not approved. ${error.message}`,
+      });
     } finally {
       setScanning(false);
     }
@@ -73,6 +65,7 @@ const VolunteerPortal = () => {
   return (
     <div className="min-h-screen bg-black text-white pt-28 pb-20 px-4 sm:px-6 lg:px-8" id="main-content">
       <div className="max-w-7xl mx-auto space-y-8">
+        <SampleNotice>These tasks and shifts are examples and changes stay on this screen. The gate check below does ask the server.</SampleNotice>
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
@@ -223,13 +216,13 @@ const VolunteerPortal = () => {
 
               {/* Scan Feedback Output Box */}
               {scanResult && (
-                <div className="p-4 bg-emerald-950/40 border border-emerald-500/40 rounded-2xl space-y-2 text-xs">
-                  <div className="font-bold text-emerald-400">{scanResult.message}</div>
-                  <div className="pt-2 border-t border-emerald-900/50 space-y-1 text-zinc-300">
+                <div role="status" className={`p-4 border rounded-2xl space-y-2 text-xs ${scanResult.admitted ? 'bg-emerald-950/40 border-emerald-500/40' : 'bg-red-950/40 border-red-500/40'}`}>
+                  <div className={`font-bold ${scanResult.admitted ? 'text-emerald-400' : 'text-red-400'}`}>{scanResult.message}</div>
+                  {scanResult.attendee && <div className="pt-2 border-t border-white/10 space-y-1 text-zinc-300">
                     <div>Delegate: <strong className="text-white">{scanResult.attendee?.user_name}</strong></div>
                     <div>Affiliation: {scanResult.attendee?.organization}</div>
                     <div>Meal Choice: <span className="text-emerald-400 capitalize">{scanResult.attendee?.dietary_choice}</span></div>
-                  </div>
+                  </div>}
                 </div>
               )}
             </div>

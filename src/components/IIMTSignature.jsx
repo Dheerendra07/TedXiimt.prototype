@@ -32,11 +32,11 @@ const SignatureInitial = ({ stemColor = '#E3E6EB' }) => {
       >
         <defs>
           <linearGradient id={silverGradientId} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#AEB8C4" />
-            <stop offset=".2" stopColor="#F5F7FA" />
-            <stop offset=".48" stopColor={stemColor} />
-            <stop offset=".78" stopColor="#D2D9E1" />
-            <stop offset="1" stopColor="#98A4B1" />
+            <stop offset="0" style={{ stopColor: 'var(--sig-a, #AEB8C4)' }} />
+            <stop offset=".2" style={{ stopColor: 'var(--sig-b, #F5F7FA)' }} />
+            <stop offset=".48" style={{ stopColor: `var(--sig-b, ${stemColor})` }} />
+            <stop offset=".78" style={{ stopColor: 'var(--sig-b, #D2D9E1)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--sig-a, #98A4B1)' }} />
           </linearGradient>
         </defs>
 

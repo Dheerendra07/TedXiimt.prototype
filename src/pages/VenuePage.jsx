@@ -3,6 +3,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { ATTENDEE_CAPACITY } from '../data/archiveData';
 
 const VenuePage = () => {
   return (
@@ -97,7 +98,7 @@ const VenuePage = () => {
                         </li>
                         <li className="flex gap-3">
                           <span className="text-[#EB0028] flex-shrink-0">•</span>
-                          <span>Capacity: 500+ attendees</span>
+                          <span>Capacity: {ATTENDEE_CAPACITY} attendees</span>
                         </li>
                         <li className="flex gap-3">
                           <span className="text-[#EB0028] flex-shrink-0">•</span>

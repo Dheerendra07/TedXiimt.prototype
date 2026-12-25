@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { ATTENDEE_CAPACITY, SPEAKER_COUNT } from '../data/archiveData';
 
 const NetworkingPage = () => {
   return (
@@ -97,8 +98,8 @@ const NetworkingPage = () => {
                   className="grid sm:grid-cols-2 gap-6"
                 >
                   {[
-                    { number: "500+", label: "Expected Attendees" },
-                    { number: "12+", label: "Speakers to Meet" },
+                    { number: String(ATTENDEE_CAPACITY), label: "Seats" },
+                    { number: String(SPEAKER_COUNT), label: "Speakers to Meet" },
                     { number: "3+", label: "Networking Sessions" },
                     { number: "100%", label: "Ideas Worth Sharing" }
                   ].map((stat, index) => (

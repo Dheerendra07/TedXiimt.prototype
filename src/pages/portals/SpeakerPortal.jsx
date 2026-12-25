@@ -6,11 +6,12 @@ import {
   Clock, Calendar, Sparkles, Scale, BookOpen, X, Play
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import SampleNotice from '../../ui/SampleNotice';
 
 const SpeakerPortal = () => {
   const { user } = useAuth();
-  const [slideVersion, setSlideVersion] = useState(2);
-  const [releaseSigned, setReleaseSigned] = useState(true);
+  const slideVersion = 2;
+  const releaseSigned = true;
   const [showSignModal, setShowSignModal] = useState(false);
   const [signInput, setSignInput] = useState('');
 
@@ -35,8 +36,8 @@ const SpeakerPortal = () => {
   const handleUploadNewDeck = (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      setSlideVersion(prev => prev + 1);
-      toast.success(`Slide Deck v${slideVersion + 1} (${file.name}) uploaded for AV team check.`);
+      toast.info(`${file.name} was not uploaded. Uploads are not connected yet, so please email it to the team.`);
+      e.target.value = '';
     }
   };
 
@@ -46,14 +47,14 @@ const SpeakerPortal = () => {
       toast.error('Please enter your full legal name as signature');
       return;
     }
-    setReleaseSigned(true);
-    toast.success('TEDx Speaker Release Form digitally signed.');
+    toast.info('Not signed. Signatures are not connected to the server yet, so please sign the paper form.');
     setShowSignModal(false);
   };
 
   return (
     <div className="min-h-screen bg-black text-white pt-28 pb-20 px-4 sm:px-6 lg:px-8" id="main-content">
       <div className="max-w-7xl mx-auto space-y-8">
+        <SampleNotice>This talk, checklist and schedule are examples. Uploads and signatures are not connected to the server yet.</SampleNotice>
         
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-6">

@@ -4,7 +4,7 @@ import { FACULTY_ADVISOR_2025, TEAM_MEMBERS_2025, SPEAKERS_2025, GALLERY_ITEMS_2
 
 
 
-const banner2025 = 'hero-bg.png';
+const banner2025 = '/hero-bg.png';
 
 export const ARCHIVE_EDITIONS = [
   {
@@ -37,6 +37,9 @@ export const ARCHIVE_EDITIONS = [
   team_count: edition.team_members.length,
   gallery_count: edition.gallery_items.length,
 }));
+
+export const SPEAKER_COUNT = SPEAKERS_2025.length;
+export const ATTENDEE_CAPACITY = ARCHIVE_EDITIONS[0].attendee_capacity;
 
 export const getArchiveEdition = (year) => (
   ARCHIVE_EDITIONS.find((edition) => edition.year === Number(year)) || ARCHIVE_EDITIONS[0]

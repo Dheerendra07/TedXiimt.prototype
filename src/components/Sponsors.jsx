@@ -108,7 +108,7 @@ const Sponsors = ({ isHomepage = false }) => {
 
         {/* Become a sponsor CTA */}
         <div className="mx-auto mt-14 max-w-3xl space-y-4 rounded-3xl border border-[#EB0028]/25 bg-gradient-to-br from-[#EB0028]/10 via-zinc-950 to-zinc-950 p-7 text-center sm:p-10">
-          <h3 className="text-xl font-black text-white sm:text-2xl">Partner with TEDxIIMT University 2025</h3>
+          <h3 className="text-xl font-black text-white sm:text-2xl">Partner with TEDxIIMT University</h3>
           <p className="mx-auto max-w-xl text-sm leading-relaxed text-zinc-400">
             Position your organization alongside innovative thinkers and future leaders. Explore our custom sponsorship tiers and exclusive activation opportunities.
           </p>

@@ -1,10 +1,46 @@
-// API Client configured for TEDx Django Backend with fallback support
+// API client for the TEDx Django backend.
+//
+// Set VITE_API_BASE_URL when building (see .env.example). `npm run dev` falls back to a backend on
+// this computer. A build without the setting makes no requests at all: pages keep their built-in
+// content and forms offer email instead.
 
-const API_BASE = 'http://localhost:8000';
+const configured = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:8000' : '');
+const API_BASE = configured.replace(/\/+$/, '');
+
+export const OFFICIAL_EMAIL = 'tedxiimtuniversity@gmail.com';
+export const isApiConfigured = Boolean(API_BASE);
+
+const OFFLINE_MESSAGE = 'We can’t reach our server right now. Please try again in a little while.';
+
+const offline = (cause) => {
+  const error = new Error(OFFLINE_MESSAGE, { cause });
+  error.offline = true;
+  return error;
+};
+
+/** True when nobody received the request, or the server itself is broken: the moment to offer another way through. */
+export const isServerDown = (error) => Boolean(error?.offline) || error?.status >= 500 || error?.status === 404;
+
+const firstMessage = (data) => {
+  if (!data || typeof data !== 'object') return '';
+  const direct = data.error || data.message || data.detail;
+  if (typeof direct === 'string') return direct;
+  return Object.values(data).flat().find((value) => typeof value === 'string') || '';
+};
+
+const readJson = async (response) => {
+  if (response.status === 204) return null;
+  try {
+    return await response.json();
+  } catch (cause) {
+    throw offline(cause);
+  }
+};
 
 class ApiService {
   constructor() {
     this.token = localStorage.getItem('tedx_access_token');
+    this.refreshing = null;
   }
 
   setToken(token) {
@@ -28,52 +64,42 @@ class ApiService {
     return headers;
   }
 
-  async request(endpoint, options = {}) {
-    const url = endpoint.startsWith('http') ? endpoint : `${API_BASE}${endpoint}`;
-    const headers = this.getHeaders(options.body instanceof FormData);
+  /** Sends the request, renews an expired session once, and turns every failure into an Error with a readable message. */
+  async send(endpoint, options = {}) {
+    if (!isApiConfigured) throw offline();
+    const isFormData = options.body instanceof FormData;
+    const attempt = () => fetch(`${API_BASE}${endpoint}`, {
+      ...options,
+      headers: { ...this.getHeaders(isFormData), ...options.headers },
+    }).catch((cause) => { throw offline(cause); });
 
-    try {
-      const response = await fetch(url, {
-        ...options,
-        headers: {
-          ...headers,
-          ...options.headers,
-        },
-      });
-
-      const isLoginRequest = endpoint.endsWith('/login/');
-      if (response.status === 401 && !isLoginRequest && localStorage.getItem('tedx_refresh_token')) {
-        // Try token refresh
-        const refreshed = await this.refreshToken();
-        if (refreshed) {
-          // Retry original request
-          const retryHeaders = this.getHeaders(options.body instanceof FormData);
-          return fetch(url, {
-            ...options,
-            headers: {
-              ...retryHeaders,
-              ...options.headers,
-            },
-          }).then(res => res.json());
-        }
-      }
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        const error = new Error(errorData.error || errorData.message || `Request failed with status ${response.status}`);
-        error.status = response.status;
-        error.data = errorData;
-        throw error;
-      }
-
-      return await response.json();
-    } catch (err) {
-      console.warn(`[API] Endpoint ${endpoint} request failed:`, err.message);
-      throw err;
+    let response = await attempt();
+    const isLoginRequest = endpoint.endsWith('/login/');
+    if (response.status === 401 && !isLoginRequest && await this.refreshToken()) {
+      response = await attempt();
     }
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      const fallback = response.status >= 500 ? OFFLINE_MESSAGE : `Request failed with status ${response.status}`;
+      const error = new Error(firstMessage(data) || fallback);
+      error.status = response.status;
+      error.data = data;
+      throw error;
+    }
+    return response;
   }
 
-  async refreshToken() {
+  async request(endpoint, options = {}) {
+    return readJson(await this.send(endpoint, options));
+  }
+
+  /** Several requests can hit an expired session together; they share one renewal. */
+  refreshToken() {
+    this.refreshing ??= this.renewToken().finally(() => { this.refreshing = null; });
+    return this.refreshing;
+  }
+
+  async renewToken() {
     const refresh = localStorage.getItem('tedx_refresh_token');
     if (!refresh) return false;
     try {
@@ -82,27 +108,21 @@ class ApiService {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        this.setToken(data.access);
-        if (data.refresh) {
-          localStorage.setItem('tedx_refresh_token', data.refresh);
-        }
-        return true;
-      }
-    } catch (e) {
-      console.error('[API] Refresh token failed:', e);
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (!data.access) return false;
+      this.setToken(data.access);
+      if (data.refresh) localStorage.setItem('tedx_refresh_token', data.refresh);
+      return true;
+    } catch {
+      return false;
     }
-    return false;
   }
 
   get(endpoint, params) {
-    let url = endpoint;
-    if (params) {
-      const query = new URLSearchParams(params).toString();
-      url += `?${query}`;
-    }
-    return this.request(url, { method: 'GET' });
+    const given = Object.entries(params || {}).filter(([, value]) => value !== undefined && value !== null);
+    const query = new URLSearchParams(given).toString();
+    return this.request(query ? `${endpoint}?${query}` : endpoint, { method: 'GET' });
   }
 
   post(endpoint, body) {
@@ -121,6 +141,15 @@ class ApiService {
 
   delete(endpoint) {
     return this.request(endpoint, { method: 'DELETE' });
+  }
+
+  /** Saves a protected file. A plain link would arrive at the server without the sign-in. */
+  async download(endpoint, filename) {
+    const blob = await (await this.send(endpoint, { method: 'GET' })).blob();
+    const url = URL.createObjectURL(blob);
+    const link = Object.assign(document.createElement('a'), { href: url, download: filename });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 }
 

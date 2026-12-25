@@ -7,17 +7,19 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "lint:site": "eslint src/app src/ui src/screens src/context src/data src/services src/pages/portals src/main.jsx src/Router.jsx src/components/FormComponent.jsx src/components/Sponsors.jsx src/components/IIMTSignature.jsx src/pages/ContactPage.jsx src/pages/RegisterPage.jsx src/pages/LoginPage.jsx src/pages/SpeakerApplyPage.jsx scripts/qa-site.mjs scripts/build-images.mjs vite.config.js",
+    "test:site": "node scripts/qa-site.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.1.4",
-    "emailjs-com": "^3.2.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
     "framer-motion": "^12.9.2",
     "lucide-react": "^1.33.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "sharp": "^0.34.4",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.8"
   },
   "devDependencies": {
@@ -32,7 +34,7 @@
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
     "postcss": "^8.5.3",
-    "tailwindcss": "^4.1.4",
+    "tailwindcss": "^4.3.5",
     "vite": "^6.3.1"
   }
 }

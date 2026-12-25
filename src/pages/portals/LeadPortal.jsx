@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import { 
   ListTodo, Plus, Package, Users, CheckCircle2, Clock,
   AlertCircle, ArrowRight, ShieldCheck, X, FilePlus
 } from 'lucide-react';
-import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import SampleNotice from '../../ui/SampleNotice';
 
 const LeadPortal = () => {
   const { user } = useAuth();
@@ -52,19 +52,18 @@ const LeadPortal = () => {
       domain: newTask.domain,
       priority: newTask.priority,
       status: 'assigned',
-      assigned_to_name: 'Volunteer Rohan Gupta',
+      assigned_to_name: 'Not assigned',
       deadline: newTask.deadline || '2025-11-10',
     };
     setTasks(prev => [created, ...prev]);
-    toast.success(`Task "${newTask.title}" assigned to volunteer team.`);
+    toast.info(`"${newTask.title}" added on this screen only. Nobody has been notified.`);
     setShowTaskModal(false);
     setNewTask({ title: '', description: '', domain: 'logistics', priority: 'high', assigned_to: '', deadline: '' });
   };
 
   const handleCreateRequisition = (e) => {
     e.preventDefault();
-    toast.success('Resource Requisition submitted to University Administration.');
-    setShowReqModal(false);
+    toast.info('Not submitted. Requisitions are not connected to the server yet.');
   };
 
   const kanbanColumns = [
@@ -77,6 +76,7 @@ const LeadPortal = () => {
   return (
     <div className="min-h-screen bg-black text-white pt-28 pb-20 px-4 sm:px-6 lg:px-8" id="main-content">
       <div className="max-w-7xl mx-auto space-y-8">
+        <SampleNotice>These tasks and names are examples. Anything you add or approve stays on this screen until the task server is connected.</SampleNotice>
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-6">
@@ -158,7 +158,7 @@ const LeadPortal = () => {
                             <button
                               onClick={() => {
                                 setTasks(prev => prev.map(item => item.id === t.id ? { ...item, status: 'completed' } : item));
-                                toast.success('Completion report approved!');
+                                toast.info('Marked complete on this screen only.');
                               }}
                               className="px-2 py-0.5 bg-emerald-950 text-emerald-400 rounded font-bold hover:bg-emerald-900"
                             >
