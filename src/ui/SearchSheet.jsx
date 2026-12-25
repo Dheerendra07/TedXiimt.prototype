@@ -5,13 +5,15 @@ import { usePlayer } from './playerContext';
 import { TALKS } from '../data/talks';
 import { CREW } from '../data/crew';
 import { navigate } from '../app/nav';
+import { isApiConfigured } from '../services/api';
 
 const PLACES = [
   ['/talks', 'Talks', 'videos speakers watch'], ['/pass', 'Your pass', 'ticket register entry'], ['/moments', 'Moments', 'reels clips videos'],
   ['/crew', 'The crew', 'team organisers volunteers'], ['/about', 'What is TEDx?', 'about ted license'], ['/venue', 'Venue and directions', 'map location meerut seminar hall'],
-  ['/gallery', 'Photos', 'gallery pictures'], ['/stories', 'Stories', 'blog articles read'], ['/faq', 'Questions', 'faq help'], ['/speaker-apply', 'Speak on this stage', 'apply speaker'],
+  ['/gallery', 'Photos', 'gallery pictures'], ['/faq', 'Questions', 'faq help'], ['/speaker-apply', 'Speak on this stage', 'apply speaker'],
   ['/partners', 'Partners', 'sponsor sponsors'], ['/contact', 'Contact the team', 'email message'], ['/accessibility', 'Accessibility', 'access support'],
-  ['/code-of-conduct', 'Code of conduct', 'rules safety'], ['/more', 'Appearance', 'dark light theme mode'], ['/login', 'Sign in', 'account portal'],
+  ['/code-of-conduct', 'Code of conduct', 'rules safety'], ['/more', 'Appearance', 'dark light theme mode'],
+  ...(isApiConfigured ? [['/stories', 'Stories', 'blog articles read'], ['/login', 'Sign in', 'account portal']] : []),
 ];
 
 const matches = (query, ...fields) => {

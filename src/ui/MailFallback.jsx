@@ -1,6 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { Copy, Mail } from 'lucide-react';
 import { toast } from 'sonner';
-import { OFFICIAL_EMAIL } from '../services/api';
+import { isApiConfigured, OFFICIAL_EMAIL } from '../services/api';
 
 const label = (key) => key.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 
@@ -12,8 +13,10 @@ const asText = (fields) => Object.entries(fields)
 // Some mail apps drop long links, so a long answer is copied and pasted instead.
 const LONGEST = 1800;
 
-/** Offers a ready email when a form cannot reach the server, so nothing the visitor typed is lost. */
+/** Offers a ready email when there is no server to take a form, so nothing the visitor typed is lost. */
 const MailFallback = ({ subject, fields }) => {
+  const box = useRef(null);
+  useEffect(() => { box.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, []);
   const text = asText(fields);
   const body = encodeURIComponent(text);
   const fits = body.length <= LONGEST;
@@ -27,8 +30,13 @@ const MailFallback = ({ subject, fields }) => {
     }
   };
   return (
-    <div className="mail-fallback" role="alert">
-      <p><strong>This hasn’t been sent.</strong> We can’t reach our server right now. Your answers are still here, so you can email them to us instead{fits ? '.' : '. Copy them first, then paste them into the email.'}</p>
+    <div className="mail-fallback" role="alert" ref={box}>
+      <p>
+        {isApiConfigured
+          ? <><strong>This hasn’t been sent.</strong> We can’t reach our server right now, so please email us instead. </>
+          : <><strong>One last step.</strong> We take these by email. </>}
+        {fits ? 'Your answers are already in it. Open it and press send.' : 'Your answers are too long to fill in for you. Copy them, open the email and paste them in.'}
+      </p>
       <div className="actions">
         <a className="button red" href={href}><Mail size={18} aria-hidden="true" /> Open email</a>
         <button type="button" className="button tinted" onClick={copy}><Copy size={18} aria-hidden="true" /> Copy answers</button>

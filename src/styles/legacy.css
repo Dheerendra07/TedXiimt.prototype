@@ -55,6 +55,7 @@
   --color-purple-400: #7a3cc2;
 }
 .legacy :is([class~='bg-[#EB0028]'], [class~='bg-[#c90022]'], [class~='bg-[#ff1a3d]'], [class~='bg-red-600']) { --color-white: #fff; }
+.legacy button:is([class~='bg-[#EB0028]'], [class~='bg-red-500']) { color: #fff; }
 .legacy [class*='bg-[#0a0a0a]'], .legacy [class*='bg-[#0E0E10]'], .legacy [class*='bg-[#111'] { background-color: var(--surface); }
 .legacy [class*='border-[#1a1a1a]'], .legacy [class*='border-zinc-800'], .legacy [class*='border-gray-800'] { border-color: var(--separator); }
 .legacy [class~='text-[#EB0028]'] { color: var(--red-text); }

@@ -73,7 +73,7 @@ Add Onboarding section
 
 Forms, sign-in and portals need the Django backend. Copy `.env.example` to `.env` and set `VITE_API_BASE_URL`.
 On GitHub, add `VITE_API_BASE_URL` under Settings > Secrets and variables > Actions > Variables. On Render, add it under Environment.
-The backend must also allow the site's address (CORS). Without the setting, `npm run dev` uses `http://localhost:8000`, and a built site offers email in place of the forms.
+The backend must also allow the site's address (CORS). Without the setting, `npm run dev` uses `http://localhost:8000`, and a built site sends forms by email and keeps sign-in, registration and stories closed.
 
 ## Checks
 

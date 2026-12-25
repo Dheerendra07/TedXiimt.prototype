@@ -8,6 +8,7 @@ import { Wordmark } from '../ui/Shell';
 import { useEdition } from '../context/EditionContext';
 import { editionPhase, formatDate } from '../app/edition';
 import { buzz, useStored } from '../app/store';
+import { isApiConfigured } from '../services/api';
 
 const BREAKS = ['overthinking', 'the 9 to 5 plan', 'stage fright', 'the group chat', 'comparison', 'my comfort zone'];
 const BLANK = { name: '', breaks: BREAKS[0], made: false };
@@ -138,7 +139,7 @@ const Pass = () => {
             </>
           ) : <button type="button" className="button white" onClick={() => { setDraft(pass); setEditing(true); }}>Put your name on it</button>}
           <p className="pass-note">
-            {next.phase === 'upcoming' ? <>This is a fan pass, not an entry ticket. <a href="/register">Register for {formatDate(next.start)}</a>.</> : 'This is a fan pass, not an entry ticket. Tickets open once the next date is out.'}
+            {next.phase === 'upcoming' ? <>This is a fan pass, not an entry ticket. <a href={isApiConfigured ? '/register' : '/attendee-form'}>Register for {formatDate(next.start)}</a>.</> : 'This is a fan pass, not an entry ticket. Tickets open once the next date is out.'}
           </p>
         </div>
       </div>

@@ -5,9 +5,10 @@ import Footer from '../ui/Footer';
 import { useAuth } from '../context/AuthContext';
 import { setThemeChoice, useThemeChoice } from '../app/theme';
 import { CREW } from '../data/crew';
+import { isApiConfigured } from '../services/api';
 
 const GROUPS = [
-  [['/crew', 'The crew', Users, CREW.length], ['/about', 'What is TEDx?', Info], ['/venue', 'Venue and directions', MapPin], ['/gallery', 'Photos', Images], ['/stories', 'Stories', BookOpen], ['/library', 'Past editions', Archive]],
+  [['/crew', 'The crew', Users, CREW.length], ['/about', 'What is TEDx?', Info], ['/venue', 'Venue and directions', MapPin], ['/gallery', 'Photos', Images], ...(isApiConfigured ? [['/stories', 'Stories', BookOpen]] : []), ['/library', 'Past editions', Archive]],
   [['/speaker-apply', 'Speak on this stage', Mic], ['/partners', 'Partner with us', Handshake], ['/contact', 'Contact the team', Mail]],
   [['/faq', 'Questions', CircleHelp], ['/accessibility', 'Accessibility', PersonStanding], ['/code-of-conduct', 'Code of conduct', Scale]],
 ];
@@ -31,14 +32,14 @@ const More = () => {
           ))}
         </div>
       ))}
-      <div className="group">
+      {isApiConfigured && <div className="group">
         {user ? (
           <>
             <a className="row" href={`/portal/${user.role || 'attendee'}`}><UserRound size={22} aria-hidden="true" /><span>{user.name || 'Your portal'}</span><small>{user.role}</small><ChevronRight size={18} aria-hidden="true" /></a>
             <button type="button" className="row row-danger" onClick={logout}><LogOut size={22} aria-hidden="true" /><span>Sign out</span></button>
           </>
         ) : <a className="row" href="/login"><LogIn size={22} aria-hidden="true" /><span>Sign in</span><ChevronRight size={18} aria-hidden="true" /></a>}
-      </div>
+      </div>}
       <Footer />
     </main>
   );

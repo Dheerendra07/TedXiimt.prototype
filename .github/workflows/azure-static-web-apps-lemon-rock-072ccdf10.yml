@@ -47,6 +47,8 @@ jobs:
           exit 1
       - name: Check the site in a browser
         if: github.event_name == 'pull_request'
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
         run: |
           npm exec --yes --package=playwright@1.56.0 -- sh -c '
             PLAYWRIGHT_MODULE="$(dirname "$(readlink -f "$(command -v playwright)")")/index.mjs" node scripts/qa-site.mjs

@@ -142,6 +142,16 @@ for (const size of Object.keys(sizes)) {
     await page.screenshot({ path: `${shots}/contact-${size}.png` });
   });
 
+  if (!process.env.VITE_API_BASE_URL) {
+    job('no dead ends without a backend', size, '/more', async (page, name) => {
+      check(!await page.locator('a[href="/login"], a[href="/stories"]').count(), `${name}: More links to a closed page`);
+      for (const [path, heading] of [['/login', 'You don’t need an account.'], ['/register', 'You don’t need an account.'], ['/stories', 'No stories yet.']]) {
+        await page.goto(base + path);
+        await page.getByRole('heading', { name: heading }).waitFor();
+      }
+    });
+  }
+
   job('portal needs a sign-in', size, '/', async (page, name) => {
     await page.evaluate(() => localStorage.setItem('tedx_user', JSON.stringify({ name: 'X', role: 'admin' })));
     await page.goto(`${base}/portal/admin`);

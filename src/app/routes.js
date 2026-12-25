@@ -1,4 +1,5 @@
 import { getArchiveEdition } from '../data/archiveData';
+import { isApiConfigured } from '../services/api';
 
 const home = { load: () => import('../screens/Home'), title: 'TEDxIIMT University | Break the Flow', description: 'Watch the talks from TEDxIIMT University, meet the crew and make your own pass. Meerut, India.', tab: '/' };
 const talks = { load: () => import('../screens/Talks'), title: 'Talks | TEDxIIMT University', description: 'Every talk from TEDxIIMT University 2025: Break the Flow. Search, save and pick up where you left off.', tab: '/talks', name: 'Talks' };
@@ -181,7 +182,12 @@ const legacy = (route) => ({ ...route, tab: '/more', legacy: true, name: route.t
 
 export const NOT_FOUND = { load: () => import('../screens/NotFound'), title: 'Page not found | TEDxIIMT University', description: 'The page you are looking for could not be found.', tab: '', name: '' };
 
+// These pages have nothing to show until a backend is connected.
+const NEEDS_BACKEND = /^\/(login|signin|register|blogs?|stories)(\/|$)/;
+const notOpen = { load: () => import('../screens/NotOpen'), title: 'Not open yet | TEDxIIMT University', description: 'This part of the site is not open yet.', tab: '/more', name: '' };
+
 export const findRoute = (path) => {
+  if (!isApiConfigured && NEEDS_BACKEND.test(path)) return notOpen;
   if (screens[path]) return screens[path];
   if (pages[path]) return legacy(pages[path]);
   if (path.startsWith('/archive/')) {
